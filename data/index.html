@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oil Tank Monitor</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><h1>🛢 Oil Tank Monitor</h1><span id="conn" class="badge">…</span></header>
+<nav>
+  <button class="tab active" data-tab="status">Status</button>
+  <button class="tab" data-tab="history">History</button>
+  <button class="tab" data-tab="config">Configuration</button>
+</nav>
+
+<main>
+<section id="status" class="panel active">
+  <div class="cards">
+    <div class="card big"><div class="lbl">Total oil</div><div class="val"><span id="totalL">–</span> L</div><div class="sub"><span id="fillPct">–</span> %</div></div>
+    <div class="card"><div class="lbl">Single tank</div><div class="val"><span id="singleL">–</span> L</div></div>
+    <div class="card"><div class="lbl">Fill height</div><div class="val"><span id="heightCm">–</span> cm</div></div>
+    <div class="card"><div class="lbl">Last measurement</div><div class="val small" id="lastTs">–</div></div>
+  </div>
+  <div class="row">
+    <button id="scanBtn" class="primary">Run live scan</button>
+    <span id="scanInfo"></span>
+  </div>
+  <progress id="scanProg" max="100" value="0" hidden></progress>
+  <h3>LDR readings per LED</h3>
+  <div id="diag"></div>
+  <p class="hint">Green line = ambient + threshold. Bars above it count as "air" (light passes through the tank wall). Red marker = detected oil level.</p>
+  <p class="hint" id="sysInfo"></p>
+</section>
+
+<section id="history" class="panel">
+  <div class="row range">
+    <button data-r="1W" class="active">1W</button><button data-r="1M">1M</button>
+    <button data-r="6M">6M</button><button data-r="1Y">1Y</button><button data-r="2Y">2Y</button>
+  </div>
+  <div id="chartBox"><canvas id="chart"></canvas><svg id="svgChart" hidden></svg></div>
+  <table id="histTable"><thead><tr><th>Date</th><th>Height cm</th><th>Single L</th><th>Total L</th><th>%</th></tr></thead><tbody></tbody></table>
+  <button id="clearHist" class="danger">Clear history</button>
+</section>
+
+<section id="config" class="panel">
+  <form id="cfgForm" autocomplete="off">
+    <fieldset><legend>Wi-Fi</legend>
+      <label>SSID 1 (primary)<input name="ssid1"></label>
+      <label>Password 1<input name="pass1" type="password" placeholder="(unchanged)"></label>
+      <label>SSID 2 (backup)<input name="ssid2"></label>
+      <label>Password 2<input name="pass2" type="password" placeholder="(unchanged)"></label>
+      <label>Hostname<input name="hostname"></label>
+    </fieldset>
+    <fieldset><legend>Hardware</legend>
+      <div class="warn">⚠ Witty Cloud onboard pins: GPIO12, GPIO13, GPIO15 = RGB LED, GPIO4 = button. Avoid them for the strip. GPIO5 (D1) is the default. Changing the pin needs correct rewiring.</div>
+      <label>LED strip GPIO<input name="ledPin" type="number" min="0" max="16"></label>
+      <div id="pinWarn" class="warn" hidden>This GPIO is used by the onboard RGB LED / button.</div>
+      <label>LED count<input name="ledCount" type="number" min="1" max="600"></label>
+      <label>LED colour<input name="ledColor" type="color"></label>
+      <label>Brightness (0-255)<input name="ledBrightness" type="number" min="1" max="255"></label>
+      <label>Settle time per LED (ms)<input name="settleMs" type="number" min="20" max="500"></label>
+      <label>LDR threshold (above ambient)<input name="threshold" type="number" min="1" max="1023"></label>
+    </fieldset>
+    <fieldset><legend>Tanks</legend>
+      <label>Number of tanks<input name="tankCount" type="number" min="1" max="10"></label>
+      <label>Max capacity per tank (L)<input name="maxLiters" type="number" step="any"></label>
+      <label>Max height (cm)<input name="maxHeight" type="number" step="any"></label>
+      <details><summary>Advanced: liters = a·h² + b·h + c</summary>
+        <label>a<input name="coefA" type="number" step="any"></label>
+        <label>b<input name="coefB" type="number" step="any"></label>
+        <label>c<input name="coefC" type="number" step="any"></label>
+      </details>
+    </fieldset>
+    <fieldset><legend>Time &amp; MQTT</legend>
+      <label>NTP server<input name="ntpServer"></label>
+      <label>Timezone (POSIX TZ)<input name="timezone"></label>
+      <label class="chk"><input name="mqttDiscovery" type="checkbox"> Discover broker via mDNS (_mqtt._tcp)</label>
+      <label>Broker IP<input name="mqttHost"></label>
+      <label>Port<input name="mqttPort" type="number" min="1" max="65535"></label>
+      <label>Username<input name="mqttUser"></label>
+      <label>Password<input name="mqttPass" type="password" placeholder="(unchanged)"></label>
+      <label>Topic<input name="mqttTopic"></label>
+    </fieldset>
+    <button class="primary" type="submit">Save</button>
+    <span id="saveMsg"></span>
+  </form>
+</section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+.pio/
+.vscode/
+*.bin
+*.elf
+*.map
+.DS_Store
+# local secrets
+secrets.h
+data/config.json
+data/*.local.json
+.env
